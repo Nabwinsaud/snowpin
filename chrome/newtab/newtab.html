@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New Tab</title>
+<link rel="icon" href="../icons/icon32.png">
+<link rel="stylesheet" href="newtab.css">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<div class="countdowns" id="countdowns"></div>
+
+<main class="center">
+  <div class="clock" id="clock">--:--</div>
+  <div class="date" id="date"></div>
+  <form class="search" id="search" role="search">
+    <input id="q" type="search" placeholder="Search the web" aria-label="Search the web" autocomplete="off">
+  </form>
+</main>
+
+<nav class="dock" aria-label="Snowpin tools">
+  <button data-panel="scenes"><span>🏔️</span>Scenes</button>
+  <button data-panel="garden"><span>☃️</span>Snowman garden</button>
+  <button data-panel="advent"><span>🗓️</span>Advent</button>
+  <button data-panel="postcard"><span>💌</span>Postcard</button>
+  <button data-panel="music"><span>🎵</span>Music box</button>
+  <button data-panel="notes"><span>📌</span>Notes</button>
+  <button id="fwBtn"><span>🎆</span>Fireworks</button>
+</nav>
+
+<section class="panel" id="panel-scenes" hidden>
+  <header><h2>Scenes</h2><button class="x" aria-label="Close">✕</button></header>
+  <div class="scene-grid" id="sceneGrid"></div>
+  <label class="check"><input type="checkbox" id="fireSound"> Crackling fireplace sound (Cozy cabin)</label>
+  <p class="hint">Tip: click the snow globe to shake it.</p>
+</section>
+
+<section class="panel" id="panel-garden" hidden>
+  <header><h2>Snowman garden</h2><button class="x" aria-label="Close">✕</button></header>
+  <p>Click anywhere on the snowy ground to place a snowman wearing your current outfit. As many as you like.</p>
+  <div class="row">
+    <label class="check"><input type="checkbox" id="placeMode" checked> Place on click</label>
+    <label class="check"><input type="checkbox" id="randomOutfit"> Random outfits</label>
+  </div>
+  <div class="row"><button class="btn" id="gAdd">Add one</button><button class="btn" id="gUndo">Undo</button><button class="btn danger" id="gClear">Clear garden</button></div>
+  <p class="hint" id="gCount"></p>
+</section>
+
+<section class="panel wide" id="panel-advent" hidden>
+  <header><h2>Advent calendar</h2><button class="x" aria-label="Close">✕</button></header>
+  <p class="hint" id="adventHint"></p>
+  <div class="advent" id="advent"></div>
+  <div class="reveal" id="reveal" hidden></div>
+</section>
+
+<section class="panel wide" id="panel-postcard" hidden>
+  <header><h2>Postcard maker</h2><button class="x" aria-label="Close">✕</button></header>
+  <div class="pc">
+    <canvas id="pcCanvas" width="1200" height="800" aria-label="Postcard preview"></canvas>
+    <form class="pc-form" id="pcForm">
+      <label>Scene <select id="pcScene"></select></label>
+      <label>Message <textarea id="pcMsg" rows="2">Merry Christmas and a happy New Year!</textarea></label>
+      <div class="two"><label>To <input id="pcTo" placeholder="Grandma"></label><label>From <input id="pcFrom" placeholder="Me"></label></div>
+      <div class="two"><label>Font <select id="pcFont"></select></label><label>Colour <input type="color" id="pcColor" value="#ffffff"></label></div>
+      <label>Frame <select id="pcFrame"></select></label>
+      <div class="row"><button type="button" class="btn pri" id="pcDownload">Download PNG</button><button type="button" class="btn" id="pcCopy">Copy image</button></div>
+      <p class="hint" id="pcStatus">No watermark. It's your card.</p>
+    </form>
+  </div>
+</section>
+
+<section class="panel" id="panel-music" hidden>
+  <header><h2>Music box</h2><button class="x" aria-label="Close">✕</button></header>
+  <div class="carols" id="carols"></div>
+  <button class="btn wide" id="stopMusic">Stop</button>
+  <p class="hint">Traditional public-domain carols, played on a synthesized music box.</p>
+</section>
+
+<section class="panel wide" id="panel-notes" hidden>
+  <header><h2>Notes board</h2><button class="x" aria-label="Close">✕</button></header>
+  <input type="search" id="nbSearch" placeholder="Search all notes…" aria-label="Search notes">
+  <div class="board" id="board"></div>
+</section>
+
+<script src="../shared/defaults.js"></script>
+<script src="../shared/audio.js"></script>
+<script src="../shared/snowman.js"></script>
+<script src="../shared/fx.js"></script>
+<script src="../shared/scenes.js"></script>
+<script src="newtab.js"></script>
+</body>
+</html>

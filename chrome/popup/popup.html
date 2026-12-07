@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Snowpin</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header class="head">
+  <div class="brand">
+    <img src="../icons/icon48.png" alt="" width="28" height="28">
+    <div><h1>Snowpin</h1><small>Christmas snow &amp; sticky notes</small></div>
+  </div>
+  <label class="sw big" title="Turn all Snowpin effects on or off"><input type="checkbox" data-key="enabled" aria-label="Snowpin on/off"><span></span></label>
+</header>
+
+<div class="site" id="siteRow">
+  <span id="siteText">Snow on <b id="hostName">this site</b></span>
+  <label class="sw"><input type="checkbox" id="siteToggle" aria-label="Effects on this site"><span></span></label>
+</div>
+<div class="nopage" id="noPage" hidden>
+  ❄ Snowpin can't decorate this page. Chrome keeps its own pages (like <code>chrome://</code> and the Web Store) off-limits to extensions. Open any website to see the snow. Settings below still work.
+</div>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="snow" aria-selected="true">Snow</button>
+  <button role="tab" data-tab="magic">Magic</button>
+  <button role="tab" data-tab="notes">Notes</button>
+  <button role="tab" data-tab="snowman">Snowman</button>
+  <button role="tab" data-tab="settings">Settings</button>
+</nav>
+
+<main>
+<section data-panel="snow">
+  <div class="row"><span>Falling snow</span><label class="sw"><input type="checkbox" data-key="snowOn"><span></span></label></div>
+  <h3>Style</h3>
+  <div class="chips" data-key="snowStyle" id="styleChips"></div>
+  <h3>Intensity</h3>
+  <div class="seg" data-key="intensity"><button data-v="light">Light</button><button data-v="normal">Normal</button><button data-v="heavy">Heavy</button></div>
+  <div class="row"><span>Flake size</span><input type="range" min="0.5" max="2" step="0.1" data-key="flakeSize" aria-label="Flake size"></div>
+  <div class="row"><span>Speed</span><input type="range" min="0.3" max="2.5" step="0.1" data-key="flakeSpeed" aria-label="Flake speed"></div>
+  <div class="row"><span>Colour</span><input type="color" data-key="flakeColor" aria-label="Flake colour"></div>
+  <div class="row"><span>Mouse wind</span><label class="sw"><input type="checkbox" data-key="mouseWind"><span></span></label></div>
+  <div class="row"><span>Snow piles up</span><label class="sw"><input type="checkbox" data-key="pile"><span></span></label></div>
+  <div class="row"><span>Settles on headings &amp; images</span><label class="sw"><input type="checkbox" data-key="settle"><span></span></label></div>
+  <div class="row"><span>Frosty edges</span><label class="sw"><input type="checkbox" data-key="vignette"><span></span></label></div>
+  <button class="btn wide page" data-cmd="clear-snow">🧹 Clear snow</button>
+</section>
+
+<section data-panel="magic" hidden>
+  <div class="grid">
+    <button class="btn tile page" data-cmd="santa"><span>🛷</span>Santa now</button>
+    <button class="btn tile page" data-cmd="fireworks"><span>🎆</span>Fireworks</button>
+    <button class="btn tile page" data-cmd="surprise"><span>🎁</span>Surprise</button>
+    <button class="btn tile page" data-cmd="fog" data-close><span>🌫️</span>Fog the glass</button>
+    <button class="btn tile page" data-cmd="play" data-close><span>⛄</span>Play mode</button>
+    <button class="btn tile" id="openNewTab"><span>🏡</span>New Tab scenes</button>
+  </div>
+  <div class="row"><span>Christmas lights</span><label class="sw"><input type="checkbox" data-key="lightsOn"><span></span></label></div>
+  <div class="row"><span>Light pattern</span><select data-key="lightPattern" id="patternSel" aria-label="Light pattern"></select></div>
+  <div class="row"><span>Santa flies by</span><label class="sw"><input type="checkbox" data-key="santaOn"><span></span></label></div>
+  <div class="seg" data-key="santaFreq"><button data-v="rare">Rarely</button><button data-v="normal">Sometimes</button><button data-v="often">Often</button></div>
+  <div class="row"><span>Candy-cane cursor</span><label class="sw"><input type="checkbox" data-key="cursorOn"><span></span></label></div>
+  <div class="row"><span>Fireworks at New Year midnight</span><label class="sw"><input type="checkbox" data-key="newYear"><span></span></label></div>
+  <p class="hint">Tip: click Santa's sleigh to drop a gift, and click a bulb to change its colour.</p>
+</section>
+
+<section data-panel="notes" hidden>
+  <button class="btn wide pri page" data-cmd="new-note" data-close>📌 New note on this page</button>
+  <div class="row"><span>Show sticky notes</span><label class="sw"><input type="checkbox" data-key="notesOn"><span></span></label></div>
+  <div class="row"><span>📌 "Add note" tab on pages</span><label class="sw"><input type="checkbox" data-key="noteButton"><span></span></label></div>
+  <div class="row page-only"><span>Hide notes on this site</span><label class="sw"><input type="checkbox" id="hideNotesHere"><span></span></label></div>
+  <h3 class="page-only">Here</h3>
+  <ul class="notes page-only" id="notesHere"></ul>
+  <h3>Search all notes</h3>
+  <input type="search" id="noteSearch" placeholder="Search your notes…" aria-label="Search all notes">
+  <ul class="notes" id="notesAll"></ul>
+</section>
+
+<section data-panel="snowman" hidden>
+  <div class="snowman">
+    <canvas id="smPreview" width="150" height="190" aria-label="Snowman preview"></canvas>
+    <div class="wardrobe" id="wardrobe"></div>
+  </div>
+  <div class="btns">
+    <button class="btn" id="smRandom">🎲 Random</button>
+    <button class="btn pri page" id="smPlace">☃️ Place on page</button>
+  </div>
+  <button class="btn wide page" id="smRemove">Remove all snowmen on this site</button>
+  <p class="hint">Snowmen stay on a site for 7 days. Build as many as you like: no limits, everything free.</p>
+</section>
+
+<section data-panel="settings" hidden>
+  <div class="row"><span>Sounds</span><label class="sw"><input type="checkbox" data-key="soundOn"><span></span></label></div>
+  <div class="row"><span>Volume</span><input type="range" min="0" max="1" step="0.05" data-key="volume" aria-label="Volume"></div>
+  <h3>Keyboard shortcuts</h3>
+  <ul class="keys" id="keys"></ul>
+  <button class="btn wide" id="openShortcuts">Change shortcuts…</button>
+  <h3>Paused sites</h3>
+  <ul class="excl" id="exclList"></ul>
+  <form class="addsite" id="addSite"><input id="siteInput" placeholder="example.com" aria-label="Site to pause"><button class="btn">Pause</button></form>
+  <button class="btn wide danger" id="reset">Reset all settings</button>
+  <p class="hint">Snowpin collects nothing. Settings sync with your Chrome profile; notes and snowmen stay on this device.</p>
+</section>
+</main>
+<script src="../shared/defaults.js"></script>
+<script src="../shared/snowman.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

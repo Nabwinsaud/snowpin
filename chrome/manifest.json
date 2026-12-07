@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Snowpin – Christmas Snow & Sticky Notes",
+  "short_name": "Snowpin",
+  "version": "1.0.0",
+  "description": "Falling snow, twinkling lights, Santa, snowmen and sticky notes you can pin on any website. Every feature free.",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Snowpin",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
+  },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage", "search", "activeTab", "contextMenus", "alarms"],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["shared/defaults.js", "shared/audio.js", "shared/snowman.js", "shared/fx.js", "content/notes.js", "content/content.js"],
+      "css": ["content/content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "chrome_url_overrides": { "newtab": "newtab/newtab.html" },
+  "commands": {
+    "toggle-snow": { "suggested_key": { "default": "Alt+Shift+X" }, "description": "Snow on/off for this site" },
+    "new-note": { "suggested_key": { "default": "Alt+Shift+N" }, "description": "New sticky note" },
+    "santa": { "suggested_key": { "default": "Alt+Shift+S" }, "description": "Call Santa's sleigh" },
+    "fireworks": { "suggested_key": { "default": "Alt+Shift+F" }, "description": "Fireworks" },
+    "fog": { "description": "Fog the glass" },
+    "play-mode": { "description": "Snowball play mode" }
+  },
+  "minimum_chrome_version": "110"
+}

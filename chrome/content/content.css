@@ -1,0 +1,106 @@
+/* Everything Snowpin injects lives under #sp-root. Classes/ids are sp- prefixed. */
+#sp-root {
+  all: initial;
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483600 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  contain: layout style;
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+#sp-root.sp-hidden { display: none !important; }
+#sp-root * { box-sizing: border-box; }
+
+#sp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+#sp-vignette {
+  position: absolute; inset: 0; pointer-events: none; display: none;
+  box-shadow: inset 0 0 90px 30px rgba(225, 240, 255, 0.55), inset 0 0 18px 6px rgba(255, 255, 255, 0.7);
+  background: radial-gradient(ellipse at center, transparent 62%, rgba(210, 230, 250, 0.28) 100%);
+}
+#sp-root.sp-vig #sp-vignette { display: block; }
+
+/* Lights */
+#sp-lights { position: absolute; left: 0; top: 0; width: 100%; height: 60px; pointer-events: none; }
+#sp-lights svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.sp-bulb {
+  position: absolute; width: 11px; height: 17px; margin-left: -5.5px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  pointer-events: auto; cursor: pointer; transform-origin: 50% 0;
+  transition: background-color .15s, box-shadow .15s, opacity .15s;
+}
+.sp-bulb::before {
+  content: ""; position: absolute; left: 2.5px; top: -5px; width: 6px; height: 6px;
+  border-radius: 1.5px; background: #3c4a3f;
+}
+.sp-bulb::after {
+  content: ""; position: absolute; left: 2px; top: 3px; width: 3px; height: 6px;
+  border-radius: 50%; background: rgba(255, 255, 255, 0.55);
+}
+.sp-bulb:hover { filter: brightness(1.25); }
+
+/* Santa */
+#sp-santa {
+  position: absolute; left: 0; top: 0; width: 300px; height: 110px;
+  pointer-events: auto; cursor: pointer; display: none; will-change: transform;
+}
+#sp-santa svg { width: 100%; height: 100%; overflow: visible; }
+.sp-leg { transform-box: fill-box; transform-origin: 50% 0; animation: sp-gallop .32s ease-in-out infinite alternate; }
+.sp-leg.sp-b { animation-delay: -.16s; }
+@keyframes sp-gallop { from { transform: rotate(28deg); } to { transform: rotate(-24deg); } }
+
+/* Gifts */
+.sp-gift {
+  position: absolute; left: 0; top: 0; width: 40px; height: 40px;
+  pointer-events: auto; cursor: pointer; will-change: transform;
+}
+.sp-gift svg { width: 100%; height: 100%; display: block; }
+.sp-gift.sp-open { transition: transform .35s, opacity .35s; opacity: 0; }
+
+/* Toast */
+.sp-toast {
+  position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%);
+  max-width: min(520px, 90vw); padding: 12px 18px; border-radius: 14px;
+  background: rgba(20, 40, 70, 0.92); color: #fff; font: 15px/1.45 system-ui, sans-serif;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3); pointer-events: none; text-align: center;
+  animation: sp-toast-in .3s ease-out;
+}
+@keyframes sp-toast-in { from { opacity: 0; transform: translate(-50%, 12px); } }
+
+/* Play mode + fog */
+#sp-play {
+  position: absolute; inset: 0; pointer-events: auto; cursor: crosshair; touch-action: none;
+  background: rgba(200, 225, 255, 0.04);
+}
+#sp-fog { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: auto; cursor: crosshair; touch-action: none; }
+.sp-bar {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+  display: flex; gap: 10px; align-items: center; padding: 8px 10px 8px 16px;
+  background: rgba(255, 255, 255, 0.95); color: #17324d; border-radius: 999px;
+  box-shadow: 0 6px 24px rgba(0, 20, 50, 0.25); pointer-events: auto;
+  font: 13px/1.3 system-ui, sans-serif; white-space: nowrap;
+}
+.sp-bar b { color: #c4243a; }
+.sp-bar button {
+  all: unset; cursor: pointer; padding: 6px 12px; border-radius: 999px;
+  background: #c4243a; color: #fff; font: 600 12px system-ui, sans-serif;
+}
+.sp-bar button:focus-visible { outline: 2px solid #2a6fdb; outline-offset: 2px; }
+
+#sp-notes-host { position: absolute; inset: 0; pointer-events: none; }
+
+/* Christmas cursor: only the default arrow. Zero specificity so any page rule wins,
+   and text/link elements keep their own cursors. */
+:where(html.sp-cursor, html.sp-cursor body) {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='28' viewBox='0 0 24 28'%3E%3Cdefs%3E%3Cpattern id='s' width='6' height='6' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'%3E%3Crect width='6' height='6' fill='%23fff'/%3E%3Crect width='3' height='6' fill='%23e3253b'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath d='M2 2 L2 22 L7.5 17 L11 25 L14.5 23.5 L11 15.5 L18 15.5 Z' fill='url(%23s)' stroke='%23222' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2, auto;
+}
+:where(html.sp-cursor) :where(p, li, span, h1, h2, h3, h4, h5, h6, td, th, pre, code, blockquote, label, dd, dt, figcaption, input, textarea, [contenteditable]):not(:where(a *, button *, [role="button"] *)) {
+  cursor: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-leg { animation: none; }
+  .sp-toast { animation: none; }
+}
