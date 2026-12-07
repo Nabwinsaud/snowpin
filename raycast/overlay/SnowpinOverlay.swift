@@ -567,7 +567,10 @@ final class App: NSObject, NSApplicationDelegate {
     @objc func command(_ n: Notification) {
         guard let cmd = n.object as? String else { return }
         switch cmd {
-        case "reload": loadSettings(); overlays.forEach { $0.apply() }; scheduleSanta()
+        case "reload":
+            loadSettings()
+            if !B("enabled", true) { NSApp.terminate(nil); return } // switched off in settings
+            overlays.forEach { $0.apply() }; scheduleSanta()
         case "santa": main?.flySanta()
         case "fireworks": overlays.forEach { $0.fireworks() }
         case "confetti": overlays.forEach { $0.confetti() }

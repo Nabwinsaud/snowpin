@@ -85,8 +85,10 @@ function ensureBinary() {
     fs.statSync(bin).size !== fs.statSync(src).size ||
     fs.statSync(bin).mtimeMs < fs.statSync(src).mtimeMs;
   if (stale) {
-    fs.copyFileSync(src, bin);
-    fs.chmodSync(bin, 0o755);
+    // Copy then rename: overwriting a signed binary in place makes macOS kill every new launch of it.
+    fs.copyFileSync(src, bin + ".new");
+    fs.chmodSync(bin + ".new", 0o755);
+    fs.renameSync(bin + ".new", bin);
   }
 }
 
@@ -105,6 +107,13 @@ export function send(cmd: string): Promise<void> {
   return new Promise((resolve) => execFile(bin, ["send", cmd], () => resolve()));
 }
 
+// Turning off must always work: ask nicely, then make sure.
+async function stop() {
+  await send("quit");
+  await new Promise((r) => setTimeout(r, 400));
+  if (await isRunning()) await new Promise((r) => execFile("/usr/bin/pkill", ["-x", "snowpin-overlay"], () => r(null)));
+}
+
 // Save a change and apply it live: start, reload or stop the overlay as needed.
 // The patch can be a function of the settings on disk *now*: the menu's own copy may be stale after earlier clicks.
 export async function update(patch: Partial<Settings> | ((cur: Settings) => Partial<Settings>)): Promise<Settings> {
@@ -113,7 +122,7 @@ export async function update(patch: Partial<Settings> | ((cur: Settings) => Part
   writeSettings(s);
   const running = await isRunning();
   if (!s.enabled) {
-    if (running) await send("quit");
+    if (running) await stop();
   } else if (running) await send("reload");
   else await start();
   return s;
