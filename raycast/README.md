@@ -8,16 +8,15 @@ Christmas on your whole Mac: falling snow, twinkling lights, Santa's sleigh, fir
 
 **Raycast Store:** coming soon. The submission is in review ([raycast/extensions#34592](https://github.com/raycast/extensions/pull/34592)). Once it's live, search **Snowpin** in the Raycast Store and click **Install**.
 
-**From GitHub, now:** you need a Mac with [Raycast](https://raycast.com) and [Node.js](https://nodejs.org).
+**From GitHub, now: one command.** You need a Mac with [Raycast](https://raycast.com) and [Node.js](https://nodejs.org). Paste this into Terminal:
 
 ```bash
-git clone https://github.com/Nabwinsaud/snowpin.git
-cd snowpin/raycast
-npm install
-npm run dev
+bash <(curl -fsSL https://raw.githubusercontent.com/Nabwinsaud/snowpin/main/install.sh)
 ```
 
-The extension stays in Raycast after you stop `npm run dev` (Ctrl+C). To update: `git pull`, then `npm run dev` once more. Use `git clone` rather than "Download ZIP" (see the note at the end).
+It downloads Snowpin, adds it to Raycast, and finishes by itself in about a minute. Nothing keeps running in Terminal afterwards. Then click the ❄ countdown in your menu bar. Run the same command again to update.
+
+Developers who want to change the code: `git clone` the repo, then `cd snowpin/raycast && npm install && npm run dev`.
 
 When the Store version is live, remove the GitHub copy first (in Raycast: search Snowpin, ⌘K → **Uninstall Extension**), so you don't get two menu bar items.
 
