@@ -4,6 +4,8 @@ Christmas on your whole Mac: falling snow, twinkling lights, Santa's sleigh, fir
 
 ## Install
 
+**Available now from GitHub, and coming to the Raycast Store soon.**
+
 **Raycast Store:** coming soon. The submission is in review ([raycast/extensions#34592](https://github.com/raycast/extensions/pull/34592)). Once it's live, search **Snowpin** in the Raycast Store and click **Install**.
 
 **From GitHub, now:** you need a Mac with [Raycast](https://raycast.com) and [Node.js](https://nodejs.org).

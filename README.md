@@ -11,6 +11,8 @@ It comes in two parts:
 | [`chrome/`](chrome/) | Chrome extension (snow, lights, Santa, snowmen, sticky notes, New Tab scenes) | `chrome://extensions` → Developer mode → **Load unpacked** → pick the `chrome` folder |
 | [`raycast/`](raycast/) | Raycast extension for macOS: snow, lights, Santa, fireworks and snowmen over your whole desktop, set from one menu bar item. Raycast Store: [in review](https://github.com/raycast/extensions/pull/34592) | `git clone` this repo, then `cd snowpin/raycast && npm install && npm run dev` |
 
+**Raycast:** available now from GitHub, and coming to the Raycast Store soon.
+
 See each folder's README for details.
 
 ## Screenshots
