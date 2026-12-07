@@ -10,6 +10,11 @@
   else { const [t] = await chrome.tabs.query({ active: true, currentWindow: true }); tabId = t && t.id; }
   try { page = tabId != null ? await chrome.tabs.sendMessage(tabId, { type: 'getPageInfo' }) : null; } catch (e) { page = null; }
 
+  // Shown inside the page (from the Snowpin button) or as the toolbar popup.
+  const embedded = new URLSearchParams(location.search).has('embedded');
+  const closeUI = () => (embedded ? parent.postMessage({ snowpin: 'close' }, '*') : window.close());
+  if (embedded) document.documentElement.classList.add('embedded');
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && embedded) closeUI(); });
   const send = (msg) => (page ? chrome.tabs.sendMessage(tabId, msg).catch(() => {}) : Promise.resolve());
   const setS = (obj) => { Object.assign(S, obj); return chrome.storage.sync.set(obj); };
 
@@ -74,9 +79,14 @@
   // ----- Page commands -----
   $$('[data-cmd]').forEach((b) => b.addEventListener('click', async () => {
     await send({ type: 'cmd', cmd: b.dataset.cmd });
-    if (b.hasAttribute('data-close')) window.close();
+    if (b.hasAttribute('data-close')) closeUI();
   }));
-  $('#openNewTab').addEventListener('click', () => chrome.tabs.create({ url: 'chrome://newtab' }));
+  // Open our page directly: works even if another extension or Chrome setting owns the new tab.
+  $('#wishBtn').addEventListener('click', () => {
+    const w = SP.WISHES[Math.floor(Math.random() * SP.WISHES.length)];
+    $('#wishOut').hidden = false; $('#wishOut').textContent = `🌠 ${w.text}`;
+  });
+  $('#openNewTab').addEventListener('click', () => chrome.tabs.create({ url: chrome.runtime.getURL('newtab/newtab.html') }));
 
   // ----- Notes -----
   const scopeLabel = { page: 'this page', site: 'site', all: 'everywhere' };
@@ -91,7 +101,7 @@
     li.tabIndex = 0;
     li.title = 'Show this note';
     const go = async () => {
-      if (page && SP.noteVisibleOn(n, page.url, page.host)) { await send({ type: 'cmd', cmd: 'focus-note', id: n.id }); window.close(); }
+      if (page && SP.noteVisibleOn(n, page.url, page.host)) { await send({ type: 'cmd', cmd: 'focus-note', id: n.id }); closeUI(); }
       else chrome.tabs.create({ url: n.url });
     };
     li.addEventListener('click', go);

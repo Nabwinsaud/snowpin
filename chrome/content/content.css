@@ -90,6 +90,23 @@
 .sp-bar button:focus-visible { outline: 2px solid #2a6fdb; outline-offset: 2px; }
 
 #sp-notes-host { position: absolute; inset: 0; pointer-events: none; }
+.sp-star {
+  position: absolute; pointer-events: auto; cursor: pointer; border: 0; padding: 10px 18px; border-radius: 999px;
+  background: linear-gradient(135deg, #1b2a55, #4b2a7a); color: #fff; font: 700 15px/1 system-ui, sans-serif;
+  box-shadow: 0 0 0 2px #ffd23b, 0 8px 30px rgba(255, 210, 59, .45); animation: sp-star-in .9s ease-out, sp-star-bob 1.6s 0.9s ease-in-out infinite alternate;
+}
+.sp-star:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.sp-star-trail { position: absolute; right: 100%; top: 50%; width: 120px; height: 3px; margin-top: -1.5px; border-radius: 3px;
+  background: linear-gradient(90deg, transparent, #ffd23b); }
+@keyframes sp-star-in { from { transform: translate(-260px, -120px) scale(.6); opacity: 0; } }
+@keyframes sp-star-bob { to { transform: translateY(-6px); } }
+#sp-panel {
+  position: absolute; right: 64px; top: max(12px, calc(62% - 300px)); width: 360px; height: min(600px, calc(100vh - 24px));
+  border: 0; border-radius: 14px; background: #fff; pointer-events: auto; color-scheme: light;
+  box-shadow: 0 18px 50px rgba(0, 20, 50, 0.35), 0 2px 8px rgba(0, 0, 0, 0.15);
+  animation: sp-panel-in .18s ease-out;
+}
+@keyframes sp-panel-in { from { opacity: 0; transform: translateX(12px); } }
 
 /* Christmas cursor: only the default arrow. Zero specificity so any page rule wins,
    and text/link elements keep their own cursors. */
@@ -103,4 +120,6 @@
 @media (prefers-reduced-motion: reduce) {
   .sp-leg { animation: none; }
   .sp-toast { animation: none; }
+  #sp-panel { animation: none; }
+  .sp-star { animation: none; }
 }

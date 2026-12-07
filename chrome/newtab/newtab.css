@@ -21,6 +21,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; font: 14px/1.45 system-u
 .panel { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); width: min(420px, 94vw); max-height: calc(100vh - 140px); overflow: auto;
   background: rgba(255,255,255,.97); color: #17324d; border-radius: 18px; padding: 14px 18px 18px; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
 .panel.wide { width: min(860px, 96vw); }
+.wish-for { display: block; margin: 10px 0; font-size: 13px; }
+.wish-for select { margin-left: 6px; padding: 4px 6px; border: 1px solid #dbe5ef; border-radius: 8px; font: 13px system-ui, sans-serif; }
+.wish { margin: 6px 0 4px; padding: 18px 20px; border-radius: 14px; background: linear-gradient(135deg, #fff7d6, #ffe6ec); font: 600 19px/1.4 Georgia, serif; color: #2a2140; min-height: 3.2em; }
+.wish small { display: block; margin-top: 8px; font: 600 11px system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #9a6b2f; }
 .panel header { display: flex; justify-content: space-between; align-items: center; }
 .panel h2 { margin: 0; font-size: 17px; }
 .x { all: unset; cursor: pointer; width: 28px; height: 28px; text-align: center; border-radius: 8px; }

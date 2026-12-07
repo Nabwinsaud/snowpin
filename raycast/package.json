@@ -2,56 +2,46 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "snowpin",
   "title": "Snowpin",
-  "description": "Christmas sticky notes with reminders, a festive menu bar countdown, notes from any app, and music-box carols.",
+  "description": "Christmas on your whole Mac: falling snow, twinkling lights, Santa's sleigh, fireworks and snowmen over every app, all set from one menu bar item.",
   "icon": "icon.png",
   "author": "nabwinsaud",
-  "platforms": ["macOS"],
-  "categories": ["Productivity", "Fun"],
+  "platforms": [
+    "macOS"
+  ],
+  "categories": [
+    "Fun",
+    "Productivity"
+  ],
   "license": "MIT",
   "commands": [
     {
       "name": "menu-bar",
-      "title": "Snowpin Menu Bar",
-      "subtitle": "Snowpin",
-      "description": "Christmas countdown in the menu bar, plus your notes and reminders. Checks reminders every minute in the background.",
+      "title": "Snowpin",
+      "subtitle": "Christmas on your desktop",
+      "description": "One menu bar item to switch on snow, lights, Santa, fireworks and snowmen over every app, and set them up.",
       "mode": "menu-bar",
       "interval": "1m"
     },
     {
-      "name": "new-note",
-      "title": "New Sticky Note",
+      "name": "toggle-snow",
+      "title": "Toggle Desktop Snow",
       "subtitle": "Snowpin",
-      "description": "Write a sticky note with an optional reminder.",
-      "mode": "view"
-    },
-    {
-      "name": "quick-note",
-      "title": "Quick Note",
-      "subtitle": "Snowpin",
-      "description": "Save a note straight from Raycast's search bar.",
-      "mode": "no-view",
-      "arguments": [{ "name": "text", "placeholder": "Note", "type": "text", "required": true }]
-    },
-    {
-      "name": "note-from-selection",
-      "title": "Note from Selection",
-      "subtitle": "Snowpin",
-      "description": "Save the text selected in any app as a sticky note.",
+      "description": "Turn all desktop effects on or off.",
       "mode": "no-view"
     },
     {
-      "name": "search-notes",
-      "title": "Search Sticky Notes",
+      "name": "call-santa",
+      "title": "Call Santa",
       "subtitle": "Snowpin",
-      "description": "Find, edit, tick off and delete your notes.",
-      "mode": "view"
+      "description": "Santa's sleigh flies across your screen. Click it to drop a gift.",
+      "mode": "no-view"
     },
     {
-      "name": "play-carol",
-      "title": "Play a Carol",
+      "name": "fireworks",
+      "title": "Fireworks",
       "subtitle": "Snowpin",
-      "description": "Play a public-domain carol on a synthesized music box.",
-      "mode": "view"
+      "description": "Fireworks over your desktop.",
+      "mode": "no-view"
     }
   ],
   "dependencies": {
@@ -69,6 +59,7 @@
     "build": "ray build -e dist",
     "dev": "ray develop",
     "lint": "ray lint",
-    "fix-lint": "ray lint --fix"
+    "fix-lint": "ray lint --fix",
+    "build:overlay": "sh overlay/build.sh"
   }
 }

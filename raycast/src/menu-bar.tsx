@@ -1,125 +1,217 @@
-import { Clipboard, Icon, launchCommand, LaunchType, MenuBarExtra, showHUD, Keyboard } from "@raycast/api";
+import { Clipboard, environment, Icon, LaunchType, MenuBarExtra, Keyboard, showHUD } from "@raycast/api";
+import fs from "fs";
+import path from "path";
 import { useEffect, useState } from "react";
 import { CAROLS, playCarol, stopCarols } from "./lib/carols";
-import { allNotes, firstLine, Note, saveNote } from "./lib/notes";
-import { notify } from "./lib/notify";
+import { addSnowman, isRunning, PATTERNS, readSettings, Settings, start, STYLES, trigger, update } from "./lib/overlay";
 import { countdowns, jokeOfTheDay } from "./lib/xmas";
 
+const on = (b: boolean) => (b ? Icon.CheckCircle : Icon.Circle);
+const pick = (b: boolean) => (b ? Icon.Checkmark : undefined);
+
+type Wish = { who: string; text: string };
+const WISHES: Wish[] = JSON.parse(fs.readFileSync(path.join(environment.assetsPath, "wishes.json"), "utf8"));
+async function makeWish(who?: string) {
+  const pool = WISHES.filter((w) => !who || w.who === who);
+  const w = pool[Math.floor(Math.random() * pool.length)];
+  await Clipboard.copy(`🎄 ${w.text}\nMerry Christmas!`);
+  await showHUD(`🌠 ${w.text}  (copied)`);
+}
+
 export default function Command() {
-  const [notes, setNotes] = useState<Note[]>();
+  const [s, setS] = useState<Settings>(readSettings());
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     (async () => {
-      const list = await allNotes();
-      // Fire a notification once for each reminder that has come due.
-      const now = Date.now();
-      for (const n of list) {
-        if (n.remind && n.remind <= now && !n.notified) {
-          await notify("Snowpin reminder 🎄", firstLine(n.text));
-          n.notified = true;
-          await saveNote(n);
-        }
-      }
-      setNotes(list);
+      // Background refresh every minute: bring the effects back after a restart or crash.
+      const settings = readSettings();
+      if (settings.enabled && !(await isRunning())) await start();
+      setLoading(false);
     })();
   }, []);
 
   const cd = countdowns();
-  const due = (notes ?? []).filter((n) => n.remind && n.remind <= Date.now());
-  const upcoming = (notes ?? [])
-    .filter((n) => n.remind && n.remind > Date.now())
-    .sort((a, b) => (a.remind ?? 0) - (b.remind ?? 0));
-  const title = due.length ? `⏰ ${due.length}` : cd.isXmas ? "🎄 Merry Christmas!" : `${cd.toXmas}d`;
-  const go = (name: string) => launchCommand({ name, type: LaunchType.UserInitiated });
-  const nyLabel =
-    cd.toNyMs < 86400000
-      ? `${Math.floor(cd.toNyMs / 3600000)}h ${Math.floor((cd.toNyMs % 3600000) / 60000)}m to New Year`
-      : `${cd.toNy} days to New Year`;
+  const title = cd.isXmas ? "Merry Christmas!" : `${cd.toXmas}d`;
+  if (environment.launchType === LaunchType.Background)
+    return <MenuBarExtra isLoading={loading} icon={Icon.Snowflake} title={title} />;
+
+  const set = async (patch: Parameters<typeof update>[0]) => setS(await update(patch));
 
   return (
-    <MenuBarExtra isLoading={!notes} icon={Icon.Snowflake} title={title} tooltip="Snowpin">
-      <MenuBarExtra.Section title="Countdown">
-        <MenuBarExtra.Item
-          icon="🎄"
-          title={cd.isXmas ? "It's Christmas Day!" : `${cd.toXmas} day${cd.toXmas === 1 ? "" : "s"} to Christmas`}
-        />
-        <MenuBarExtra.Item icon="🎆" title={nyLabel} />
-      </MenuBarExtra.Section>
-      {due.length ? (
-        <MenuBarExtra.Section title="Reminders due">
-          {due.map((n) => (
-            <MenuBarExtra.Item
-              key={n.id}
-              icon={Icon.Alarm}
-              title={firstLine(n.text).slice(0, 60)}
-              subtitle="Done"
-              tooltip="Click to clear this reminder"
-              onAction={async () => {
-                await saveNote({ ...n, remind: null, notified: false });
-                setNotes(await allNotes());
-              }}
-            />
-          ))}
-        </MenuBarExtra.Section>
-      ) : null}
-      {upcoming.length ? (
-        <MenuBarExtra.Section title="Coming up">
-          {upcoming.slice(0, 5).map((n) => (
-            <MenuBarExtra.Item
-              key={n.id}
-              icon={Icon.Clock}
-              title={firstLine(n.text).slice(0, 60)}
-              subtitle={new Date(n.remind ?? 0).toLocaleString([], {
-                weekday: "short",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-              onAction={() => go("search-notes")}
-            />
-          ))}
-        </MenuBarExtra.Section>
-      ) : null}
-      <MenuBarExtra.Section title="Notes">
-        {(notes ?? []).slice(0, 5).map((n) => (
-          <MenuBarExtra.Item
-            key={n.id}
-            icon={Icon.Pin}
-            title={firstLine(n.text).slice(0, 60)}
-            tooltip="Click to copy"
-            onAction={async () => {
-              await Clipboard.copy(n.text);
-              await showHUD("Copied note");
-            }}
-          />
-        ))}
-        <MenuBarExtra.Item
-          icon={Icon.Plus}
-          title="New Sticky Note…"
-          shortcut={Keyboard.Shortcut.Common.New}
-          onAction={() => go("new-note")}
-        />
-        <MenuBarExtra.Item
-          icon={Icon.MagnifyingGlass}
-          title="Search Notes…"
-          shortcut={{ modifiers: ["cmd"], key: "f" }}
-          onAction={() => go("search-notes")}
-        />
-      </MenuBarExtra.Section>
+    <MenuBarExtra isLoading={loading} icon={Icon.Snowflake} title={title} tooltip="Snowpin: Christmas on your desktop">
       <MenuBarExtra.Section>
-        <MenuBarExtra.Submenu icon={Icon.Music} title="Play a Carol">
+        <MenuBarExtra.Item
+          icon={s.enabled ? Icon.Snowflake : Icon.Pause}
+          title={s.enabled ? "Snowpin is on" : "Snowpin is off"}
+          subtitle={s.enabled ? "Click to turn off" : "Click to turn on"}
+          shortcut={Keyboard.Shortcut.Common.Save}
+          onAction={() => set((c) => ({ enabled: !c.enabled }))}
+        />
+      </MenuBarExtra.Section>
+
+      <MenuBarExtra.Section title="Quick switches">
+        <MenuBarExtra.Item icon={on(s.snow)} title="Falling snow" onAction={() => set((c) => ({ snow: !c.snow }))} />
+        <MenuBarExtra.Item
+          icon={on(s.lights)}
+          title="Christmas lights (top)"
+          onAction={() => set((c) => ({ lights: !c.lights }))}
+        />
+        <MenuBarExtra.Item
+          icon={on(s.pile)}
+          title="Snow pile (bottom)"
+          onAction={() => set((c) => ({ pile: !c.pile }))}
+        />
+      </MenuBarExtra.Section>
+
+      <MenuBarExtra.Section title="Effects">
+        <MenuBarExtra.Submenu icon={Icon.Snowflake} title="Snow">
+          <MenuBarExtra.Item icon={on(s.snow)} title="Falling snow" onAction={() => set((c) => ({ snow: !c.snow }))} />
+          <MenuBarExtra.Section title="Style">
+            {STYLES.map(([v, l]) => (
+              <MenuBarExtra.Item
+                key={v}
+                icon={pick(s.style === v)}
+                title={l}
+                onAction={() => set({ style: v, snow: true })}
+              />
+            ))}
+          </MenuBarExtra.Section>
+          <MenuBarExtra.Section title="Intensity">
+            {[
+              ["light", "Light"],
+              ["normal", "Normal"],
+              ["heavy", "Heavy"],
+            ].map(([v, l]) => (
+              <MenuBarExtra.Item
+                key={v}
+                icon={pick(s.intensity === v)}
+                title={l}
+                onAction={() => set({ intensity: v })}
+              />
+            ))}
+          </MenuBarExtra.Section>
+          <MenuBarExtra.Section title="Speed">
+            {[
+              ["slow", "Slow"],
+              ["normal", "Normal"],
+              ["fast", "Fast"],
+            ].map(([v, l]) => (
+              <MenuBarExtra.Item key={v} icon={pick(s.speed === v)} title={l} onAction={() => set({ speed: v })} />
+            ))}
+          </MenuBarExtra.Section>
+          <MenuBarExtra.Section title="Flake size">
+            {[
+              ["small", "Small"],
+              ["normal", "Normal"],
+              ["large", "Large"],
+            ].map(([v, l]) => (
+              <MenuBarExtra.Item key={v} icon={pick(s.size === v)} title={l} onAction={() => set({ size: v })} />
+            ))}
+          </MenuBarExtra.Section>
+          <MenuBarExtra.Section>
+            <MenuBarExtra.Item
+              icon={on(s.pile)}
+              title="Snow piles on the Dock"
+              onAction={() => set((c) => ({ pile: !c.pile }))}
+            />
+            <MenuBarExtra.Item
+              icon={on(s.vignette)}
+              title="Frosty screen edges"
+              onAction={() => set((c) => ({ vignette: !c.vignette }))}
+            />
+            <MenuBarExtra.Item icon={Icon.Eraser} title="Clear the snow pile" onAction={() => trigger("clear")} />
+          </MenuBarExtra.Section>
+        </MenuBarExtra.Submenu>
+
+        <MenuBarExtra.Submenu icon={Icon.LightBulb} title="Christmas lights">
+          <MenuBarExtra.Item
+            icon={on(s.lights)}
+            title="Lights under the menu bar"
+            onAction={() => set((c) => ({ lights: !c.lights }))}
+          />
+          <MenuBarExtra.Section title="Pattern">
+            {PATTERNS.map(([v, l]) => (
+              <MenuBarExtra.Item
+                key={v}
+                icon={pick(s.pattern === v)}
+                title={l}
+                onAction={() => set({ pattern: v, lights: true })}
+              />
+            ))}
+          </MenuBarExtra.Section>
+        </MenuBarExtra.Submenu>
+
+        <MenuBarExtra.Submenu icon={Icon.Gift} title="Santa">
+          <MenuBarExtra.Item icon={Icon.Airplane} title="Call Santa now" onAction={() => trigger("santa")} />
+          <MenuBarExtra.Item
+            icon={on(s.santa)}
+            title="Flies by on his own"
+            onAction={() => set((c) => ({ santa: !c.santa }))}
+          />
+          <MenuBarExtra.Section title="How often">
+            {[
+              ["rare", "Rarely"],
+              ["normal", "Sometimes"],
+              ["often", "Often"],
+            ].map(([v, l]) => (
+              <MenuBarExtra.Item
+                key={v}
+                icon={pick(s.santaFreq === v)}
+                title={l}
+                onAction={() => set({ santaFreq: v, santa: true })}
+              />
+            ))}
+          </MenuBarExtra.Section>
+          <MenuBarExtra.Section>
+            <MenuBarExtra.Item title="Tip: click the sleigh to drop a gift, then click the gift" />
+          </MenuBarExtra.Section>
+        </MenuBarExtra.Submenu>
+
+        <MenuBarExtra.Submenu icon={Icon.Person} title="Snowmen">
+          <MenuBarExtra.Item icon={Icon.Plus} title="Build a snowman" onAction={() => set(addSnowman)} />
+          <MenuBarExtra.Item
+            icon={Icon.Trash}
+            title={`Remove all (${s.snowmen.length})`}
+            onAction={() => set({ snowmen: [] })}
+          />
+        </MenuBarExtra.Submenu>
+      </MenuBarExtra.Section>
+
+      <MenuBarExtra.Section title="Magic">
+        <MenuBarExtra.Item
+          icon={Icon.Stars}
+          title="Fireworks"
+          shortcut={{ modifiers: ["cmd"], key: "f" }}
+          onAction={() => trigger("fireworks")}
+        />
+        <MenuBarExtra.Item icon={Icon.Gift} title="Confetti" onAction={() => trigger("confetti")} />
+        <MenuBarExtra.Item icon={Icon.Wand} title="Surprise me" onAction={() => trigger("surprise")} />
+        <MenuBarExtra.Submenu icon={Icon.Music} title="Play a carol">
           {Object.entries(CAROLS).map(([k, c]) => (
             <MenuBarExtra.Item key={k} title={c.title} onAction={() => playCarol(k)} />
           ))}
           <MenuBarExtra.Item title="Stop" icon={Icon.Stop} onAction={() => stopCarols()} />
         </MenuBarExtra.Submenu>
+        <MenuBarExtra.Submenu icon={Icon.Star} title="Make a wish">
+          <MenuBarExtra.Item title="For anyone" onAction={() => makeWish()} />
+          {[...new Set(WISHES.map((w) => w.who))].map((who) => (
+            <MenuBarExtra.Item key={who} title={`For ${who.toLowerCase()}`} onAction={() => makeWish(who)} />
+          ))}
+        </MenuBarExtra.Submenu>
         <MenuBarExtra.Item
-          icon="🎁"
-          title="Joke of the day"
-          tooltip={jokeOfTheDay()}
-          onAction={async () => {
-            await showHUD(jokeOfTheDay());
-          }}
+          icon={on(s.newYear)}
+          title="Fireworks at New Year midnight"
+          onAction={() => set((c) => ({ newYear: !c.newYear }))}
         />
+      </MenuBarExtra.Section>
+
+      <MenuBarExtra.Section title="Countdown">
+        <MenuBarExtra.Item
+          title={cd.isXmas ? "🎄 It's Christmas Day!" : `🎄 ${cd.toXmas} day${cd.toXmas === 1 ? "" : "s"} to Christmas`}
+        />
+        <MenuBarExtra.Item title={`🎆 ${cd.toNy} day${cd.toNy === 1 ? "" : "s"} to New Year`} />
+        <MenuBarExtra.Item title={`🎁 ${jokeOfTheDay()}`} />
       </MenuBarExtra.Section>
     </MenuBarExtra>
   );

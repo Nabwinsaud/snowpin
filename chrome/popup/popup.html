@@ -55,7 +55,9 @@
     <button class="btn tile page" data-cmd="fog" data-close><span>🌫️</span>Fog the glass</button>
     <button class="btn tile page" data-cmd="play" data-close><span>⛄</span>Play mode</button>
     <button class="btn tile" id="openNewTab"><span>🏡</span>New Tab scenes</button>
+    <button class="btn tile" id="wishBtn"><span>🌠</span>Make a wish</button>
   </div>
+  <p class="wish" id="wishOut" hidden aria-live="polite"></p>
   <div class="row"><span>Christmas lights</span><label class="sw"><input type="checkbox" data-key="lightsOn"><span></span></label></div>
   <div class="row"><span>Light pattern</span><select data-key="lightPattern" id="patternSel" aria-label="Light pattern"></select></div>
   <div class="row"><span>Santa flies by</span><label class="sw"><input type="checkbox" data-key="santaOn"><span></span></label></div>
@@ -68,7 +70,6 @@
 <section data-panel="notes" hidden>
   <button class="btn wide pri page" data-cmd="new-note" data-close>📌 New note on this page</button>
   <div class="row"><span>Show sticky notes</span><label class="sw"><input type="checkbox" data-key="notesOn"><span></span></label></div>
-  <div class="row"><span>📌 "Add note" tab on pages</span><label class="sw"><input type="checkbox" data-key="noteButton"><span></span></label></div>
   <div class="row page-only"><span>Hide notes on this site</span><label class="sw"><input type="checkbox" id="hideNotesHere"><span></span></label></div>
   <h3 class="page-only">Here</h3>
   <ul class="notes page-only" id="notesHere"></ul>
@@ -91,6 +92,8 @@
 </section>
 
 <section data-panel="settings" hidden>
+  <div class="row"><span>🌠 Rare "Make a wish" shooting star</span><label class="sw"><input type="checkbox" data-key="wishStar"><span></span></label></div>
+  <div class="row"><span>❄ Snowpin button on the page edge</span><label class="sw"><input type="checkbox" data-key="noteButton"><span></span></label></div>
   <div class="row"><span>Sounds</span><label class="sw"><input type="checkbox" data-key="soundOn"><span></span></label></div>
   <div class="row"><span>Volume</span><input type="range" min="0" max="1" step="0.05" data-key="volume" aria-label="Volume"></div>
   <h3>Keyboard shortcuts</h3>
@@ -105,6 +108,7 @@
 </main>
 <script src="../shared/defaults.js"></script>
 <script src="../shared/snowman.js"></script>
+<script src="../shared/wishes.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>

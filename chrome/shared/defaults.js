@@ -29,7 +29,7 @@
     soundOn: true,
     volume: 0.5,
     notesOn: true,
-    noteButton: true,
+    noteButton: true, wishStar: true,
     excluded: [],
     scene: 'forest',
     fireplaceSound: false,

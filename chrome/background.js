@@ -11,7 +11,9 @@ async function sendToTab(tabId, msg) {
   try { await chrome.tabs.sendMessage(tabId, msg); return true; } catch (e) { return false; } // no content script (chrome://, Web Store)
 }
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener((details) => {
+  // Show the New Tab scenes right away on first install.
+  if (details.reason === 'install') chrome.tabs.create({ url: chrome.runtime.getURL('newtab/newtab.html') });
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: 'sp-note',

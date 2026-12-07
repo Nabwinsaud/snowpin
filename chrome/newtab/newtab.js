@@ -100,7 +100,37 @@
   $$('.panel .x').forEach((b) => b.addEventListener('click', () => { b.closest('.panel').hidden = true; $$('.dock button').forEach((x) => x.setAttribute('aria-pressed', false)); }));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { $$('.panel').forEach((p) => { p.hidden = true; }); $$('.dock button').forEach((x) => x.setAttribute('aria-pressed', false)); } });
   $('#fwBtn').addEventListener('click', () => fx.fireworks(W, H, 12, 4));
+
   const PANEL_INIT = {};
+
+  // ---------- Make a wish ----------
+  let lastWish = -1;
+  function nextWish() {
+    const who = $('#wishWho').value;
+    const pool = SP.WISHES.map((w, i) => i).filter((i) => !who || SP.WISHES[i].who === who);
+    let i = pool[Math.floor(Math.random() * pool.length)];
+    if (i === lastWish && pool.length > 1) i = pool[(pool.indexOf(i) + 1) % pool.length];
+    lastWish = i;
+    const w = SP.WISHES[i];
+    $('#wishText').textContent = w.text;
+    const tag = document.createElement('small'); tag.textContent = 'for ' + w.who; $('#wishText').append(tag);
+    fx.sparkle(W / 2, H - 260, 40); A.play('chime');
+  }
+  PANEL_INIT.wish = () => {
+    const sel = $('#wishWho');
+    if (!sel.options.length) {
+      sel.append(new Option('Everyone (all of them)', ''));
+      for (const who of [...new Set(SP.WISHES.map((w) => w.who))]) sel.append(new Option(who, who));
+      sel.addEventListener('change', nextWish);
+      $('#wishNext').addEventListener('click', nextWish);
+      $('#wishCopy').addEventListener('click', async () => {
+        const w = SP.WISHES[lastWish];
+        try { await navigator.clipboard.writeText(`🎄 ${w.text}\nMerry Christmas!`); $('#wishHint').textContent = 'Copied. Go spread the joy!'; }
+        catch { $('#wishHint').textContent = 'Could not copy. Select the text instead.'; }
+      });
+    }
+    nextWish();
+  };
 
   // Scenes
   for (const name in SP.SCENES) {

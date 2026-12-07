@@ -44,7 +44,31 @@
     toastT = setTimeout(() => { if (toastEl) { toastEl.remove(); toastEl = null; } }, ms);
   }
 
-  SP.Notes.init({ container: root, toast, onReminderDue, onFab: () => SP.Notes.create({ text: quoteNote() }) });
+  SP.Notes.init({ container: root, toast, onReminderDue, onFab: () => togglePanel() });
+
+  // Settings panel: the toolbar popup, shown in the page next to the Snowpin button.
+  let panel = null;
+  function togglePanel(force) {
+    const open = force === undefined ? !panel : force;
+    if (!open) {
+      if (panel) { panel.remove(); panel = null; }
+      if (SP.Notes.fab) SP.Notes.fab.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    if (panel) return;
+    panel = mk('iframe', 'sp-panel');
+    panel.src = chrome.runtime.getURL('popup/popup.html') + '?embedded=1';
+    panel.title = 'Snowpin settings';
+    panel.setAttribute('allow', 'clipboard-write');
+    root.append(panel);
+    if (SP.Notes.fab) SP.Notes.fab.setAttribute('aria-expanded', 'true');
+  }
+  addEventListener('message', (e) => {
+    if (panel && e.source === panel.contentWindow && e.data && e.data.snowpin === 'close') togglePanel(false);
+  });
+  addEventListener('pointerdown', (e) => {
+    if (panel && !e.composedPath().some((n) => n === panel || n === SP.Notes.fab)) togglePanel(false);
+  }, true);
 
   // ---------- Sizing ----------
   let W = 0, H = 0, DPR = 1;
@@ -348,10 +372,32 @@
   function launchSanta(o = {}) {
     if (santa) { if (o.reminder) santa.reminders.push(o.reminder); return; }
     const dir = Math.random() < 0.5 ? 1 : -1;
-    santa = { t: 0, dur: (W + 600) / 230, dir, y0: 50 + Math.random() * Math.min(180, H * 0.22), reminders: o.reminder ? [o.reminder] : [], x: -300, y: 0 };
+    const kind = SANTA_KINDS[Math.floor(Math.random() * SANTA_KINDS.length)];
+    santa = { t: 0, dur: (W + 600) / (230 * (0.75 + Math.random() * 0.6)), dir, kind, y0: 50 + Math.random() * Math.min(180, H * 0.22), reminders: o.reminder ? [o.reminder] : [], x: -300, y: 0 };
     santaEl.style.display = 'block';
     A.play('bells');
     loop.kick();
+  }
+  // Flight styles, picked at random each time so Santa never flies the same way twice in a row.
+  const SANTA_KINDS = ['wave', 'dive', 'climb', 'loop', 'zigzag', 'diagonal'];
+  function santaY(kind, p, y0) {
+    switch (kind) {
+      case 'dive': return y0 + Math.sin(p * Math.PI) * H * 0.38;
+      case 'climb': return y0 + H * 0.35 - Math.sin(p * Math.PI) * H * 0.3;
+      case 'zigzag': return y0 + Math.sin(p * Math.PI * 7) * 45;
+      case 'diagonal': return -120 + p * (H * 0.6);
+      default: return y0 + Math.sin(p * Math.PI * 3) * 22;
+    }
+  }
+  function santaPos(p) {
+    const span = W + 600;
+    let x = santa.dir > 0 ? -300 + p * span : W - p * span;
+    let y = santaY(santa.kind, p, santa.y0);
+    if (santa.kind === 'loop' && p > 0.4 && p < 0.6) { // a full loop-the-loop mid-screen
+      const a = ((p - 0.4) / 0.2) * Math.PI * 2, R = 80;
+      x -= santa.dir * Math.sin(a) * R * 1.6; y -= (1 - Math.cos(a)) * R;
+    }
+    return [x, y];
   }
   function updateSanta(dt) {
     if (!santa) {
@@ -360,10 +406,11 @@
     }
     santa.t += dt;
     const p = santa.t / santa.dur;
-    const span = W + 600;
-    santa.x = santa.dir > 0 ? -300 + p * span : W + 300 - p * span - 300;
-    santa.y = santa.y0 + Math.sin(p * Math.PI * 3) * 22;
-    santaEl.style.transform = `translate3d(${santa.x.toFixed(1)}px,${santa.y.toFixed(1)}px,0) scaleX(${santa.dir})`;
+    [santa.x, santa.y] = santaPos(p);
+    const [nx, ny] = santaPos(Math.min(1, p + 0.004));
+    let tilt = Math.atan2(ny - santa.y, (nx - santa.x) * santa.dir) * 180 / Math.PI;
+    if (santa.kind !== 'loop') tilt = Math.max(-28, Math.min(28, tilt));
+    santaEl.style.transform = `translate3d(${santa.x.toFixed(1)}px,${santa.y.toFixed(1)}px,0) scaleX(${santa.dir}) rotate(${tilt.toFixed(1)}deg)`;
     if (santa.reminders.length && p > 0.45) {
       dropGift(santa.x + 150, santa.y + 70, { note: santa.reminders.shift() });
     }
@@ -828,7 +875,7 @@
     const on = isActive();
     root.classList.toggle('sp-hidden', !on);
     document.documentElement.classList.toggle('sp-cursor', on && S.cursorOn);
-    if (!on) { if (play) setPlay(false); if (fog) setFog(false); loop.stop(); }
+    if (!on) { if (play) setPlay(false); if (fog) setFog(false); togglePanel(false); loop.stop(); }
     else { scanTargets(); loop.kick(); }
   }
   const FLAKE_KEYS = ['snowOn', 'snowStyle', 'intensity', 'flakeSize', 'flakeSpeed', 'flakeColor'];
@@ -846,6 +893,41 @@
   }
 
   SP.getSettings().then((s) => { S = s; resize(); apply(null); });
+
+  // ---------- Rare shooting star: "Make a wish" ----------
+  // Shows up at most once every 2 hours across all tabs, a few minutes into a visible page.
+  const STAR_GAP = 2 * 3600e3;
+  let starEl = null;
+  setTimeout(async () => {
+    if (!S.wishStar || !isActive() || document.hidden) return;
+    const { lastStar = 0 } = await chrome.storage.local.get('lastStar');
+    if (Date.now() - lastStar < STAR_GAP) return;
+    showStar();
+  }, (180 + Math.random() * 420) * 1000);
+  function showStar() {
+    if (starEl) return;
+    chrome.storage.local.set({ lastStar: Date.now() });
+    starEl = mk('button', null, 'sp-star');
+    starEl.innerHTML = '<span class="sp-star-trail"></span><span>🌠 Make a wish!</span>';
+    starEl.setAttribute('aria-label', 'A shooting star! Click to make a wish');
+    starEl.style.top = 90 + Math.random() * Math.max(40, H * 0.35) + 'px';
+    starEl.style.left = 10 + Math.random() * 55 + '%';
+    starEl.addEventListener('click', (e) => {
+      const w = SP.WISHES[Math.floor(Math.random() * SP.WISHES.length)];
+      const r = starEl.getBoundingClientRect();
+      starEl.remove(); starEl = null;
+      A.play('gift');
+      const gift = ['fireworks', 'confetti', 'sparkle'][Math.floor(Math.random() * 3)];
+      if (gift === 'fireworks') fx.fireworks(W, H, 8, 3);
+      else if (gift === 'confetti') fx.confetti(W);
+      fx.sparkle(r.left + r.width / 2, r.top + r.height / 2, 70);
+      loop.kick();
+      toast(`🌠 ${w.text}`, 9000);
+    });
+    root.append(starEl);
+    A.play('chime');
+    setTimeout(() => { if (starEl) { starEl.remove(); starEl = null; } }, 15000);
+  }
   loadSnowmen();
   chrome.storage.onChanged.addListener((ch, area) => {
     if (area === 'sync') {
@@ -862,7 +944,7 @@
   });
   document.addEventListener('fullscreenchange', updateVisibility);
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { if (play) setPlay(false); if (fog) setFog(false); }
+    if (e.key === 'Escape') { if (play) setPlay(false); if (fog) setFog(false); togglePanel(false); }
   }, true);
 
   function clearSnow() {
@@ -908,6 +990,7 @@
       case 'fog': setFog(!fog); break;
       case 'play': setPlay(!play); break;
       case 'surprise': surprise(W / 2, H / 2); break;
+      case 'wish-star': showStar(); break;
       case 'clear-snow': clearSnow(); break;
       case 'place-snowman': addSnowman(W * (0.1 + Math.random() * 0.8), 100 + Math.random() * 40, m.wardrobe || S.wardrobe); break;
       case 'remove-snowmen': snowmen = []; saveSnowmen(); break;

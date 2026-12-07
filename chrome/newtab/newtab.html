@@ -25,6 +25,7 @@
   <button data-panel="advent"><span>🗓️</span>Advent</button>
   <button data-panel="postcard"><span>💌</span>Postcard</button>
   <button data-panel="music"><span>🎵</span>Music box</button>
+  <button data-panel="wish"><span>🌠</span>Make a wish</button>
   <button data-panel="notes"><span>📌</span>Notes</button>
   <button id="fwBtn"><span>🎆</span>Fireworks</button>
 </nav>
@@ -77,6 +78,14 @@
   <p class="hint">Traditional public-domain carols, played on a synthesized music box.</p>
 </section>
 
+<section class="panel" id="panel-wish" hidden>
+  <header><h2>Make a wish</h2><button class="x" aria-label="Close">✕</button></header>
+  <label class="wish-for">Wishes for <select id="wishWho"></select></label>
+  <blockquote class="wish" id="wishText" aria-live="polite"></blockquote>
+  <div class="row"><button class="btn pri" id="wishNext">🌠 Another wish</button><button class="btn" id="wishCopy">Copy</button></div>
+  <p class="hint" id="wishHint">Send one to a friend who needs it.</p>
+</section>
+
 <section class="panel wide" id="panel-notes" hidden>
   <header><h2>Notes board</h2><button class="x" aria-label="Close">✕</button></header>
   <input type="search" id="nbSearch" placeholder="Search all notes…" aria-label="Search notes">
@@ -88,6 +97,7 @@
 <script src="../shared/snowman.js"></script>
 <script src="../shared/fx.js"></script>
 <script src="../shared/scenes.js"></script>
+<script src="../shared/wishes.js"></script>
 <script src="newtab.js"></script>
 </body>
 </html>

@@ -91,10 +91,10 @@
     shadow.append(layer);
     opts.container.append(hostEl);
 
-    // One-click "add note" tab on the right edge of the page.
-    fab = h('button', { class: 'fab', title: 'Add a sticky note (Alt+Shift+N)', 'aria-label': 'Add a sticky note' });
-    fab.innerHTML = PIN_SVG.replace('width="16" height="16"', '') + '<span>Add note</span>';
-    // pointerdown default would clear the page selection we want to quote
+    // Snowpin button on the right edge of the page: opens the settings panel.
+    fab = h('button', { class: 'fab', title: 'Snowpin settings', 'aria-label': 'Open Snowpin settings', 'aria-expanded': 'false' });
+    fab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3 10.2l3.3.8-.8 3.3M21 13.8l-3.3-.8.8-3.3M3 13.8l3.3-.8-.8-3.3M21 10.2l-3.3.8.8 3.3"/></g></svg><span>Snowpin</span>';
+    // keep the page selection, so "New note" in the panel can still quote it
     fab.addEventListener('pointerdown', (e) => e.preventDefault());
     fab.addEventListener('click', () => opts.onFab && opts.onFab());
     layer.append(fab);
@@ -158,7 +158,7 @@
     }
   }
 
-  function renderAll() { for (const n of notes.values()) render(n); if (fab) fab.hidden = !(fabOn && show()); }
+  function renderAll() { for (const n of notes.values()) render(n); if (fab) fab.hidden = !fabOn; }
 
   function place(n) {
     if (!n.el) return;
@@ -412,5 +412,5 @@
   function setButton(on) { fabOn = on; renderAll(); }
   function countHere() { return [...notes.values()].filter((n) => SP.noteVisibleOn(n.d, location.href, location.hostname)).length; }
 
-  SP.Notes = { init, create, focus, reveal, has, setEnabled, setButton, countHere, get hiddenHere() { return hiddenSites.includes(location.hostname); } };
+  SP.Notes = { get fab() { return fab; }, init, create, focus, reveal, has, setEnabled, setButton, countHere, get hiddenHere() { return hiddenSites.includes(location.hostname); } };
 })();

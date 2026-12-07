@@ -1,37 +1,38 @@
 # Snowpin for Raycast
 
-Christmas sticky notes that work everywhere on your Mac, not just in the browser.
+Christmas on your whole Mac: falling snow, twinkling lights, Santa's sleigh, fireworks and snowmen over every app, including full-screen ones. Everything is set from one menu bar item.
 
-| Command | What it does |
-|---|---|
-| **Snowpin Menu Bar** | Days to Christmas in the menu bar. Shows reminders, recent notes, carols and a joke of the day. Checks reminders every minute in the background and sends a macOS notification when one is due. |
-| **New Sticky Note** | Write a note with a colour and an optional reminder. `[ ]` lines become a checklist. |
-| **Quick Note** | Type the note straight into Raycast's search bar and press Enter. |
-| **Note from Selection** | Select text in any app, run it, and the text becomes a note (with the app's name). |
-| **Search Sticky Notes** | Search, edit, tick checklist items (⌘T), copy and delete notes. |
-| **Play a Carol** | Four public-domain carols on a synthesized music box (keeps playing after Raycast closes; ⌘. stops). |
+## Use it
 
-Everything stays on your Mac (Raycast local storage). No network, no accounts.
+Run **Snowpin** once in Raycast. A ❄ countdown appears in your menu bar. Click it to set everything:
+
+- **Snowpin is on/off**: one click for all effects
+- **Snow**: 6 styles (classic, fluffy, crystal star, golden, blizzard, rainbow sparkle), intensity, speed, flake size, snow piling up on the Dock, frosty screen edges
+- **Christmas lights** under the menu bar, 10 patterns
+- **Santa** flies by on his own (rarely / sometimes / often) or on demand. **Click the sleigh to drop a gift, then click the gift** for a surprise: fireworks, confetti, golden snow, a blizzard, a snowman, a light party or a joke
+- **Snowmen** standing on the Dock
+- **Fireworks, confetti, surprise**, music-box **carols**, and fireworks at New Year midnight
+
+The effects never get in your way. Clicks pass straight through to your apps, except on Santa and his gifts.
+
+Hotkey-friendly commands: **Toggle Desktop Snow**, **Call Santa**, **Fireworks**. Set hotkeys in Raycast Settings → Extensions → Snowpin.
+
+It uses about 1–2% CPU (Core Animation does the work on the GPU), and it comes back after a restart while Snowpin is on.
 
 ## Run it locally
 
 ```bash
 cd raycast
 npm install
-npm run dev        # opens the extension in Raycast in development mode
+npm run dev
 ```
 
-The commands show up in Raycast right away and stay installed after you stop `npm run dev`.
+## How it works
 
-1. Open Raycast, run **Snowpin Menu Bar** once to put the countdown in your menu bar.
-2. Give **Note from Selection** a hotkey: Raycast Settings → Extensions → Snowpin → Note from Selection → Record Hotkey (for example ⌥⇧N).
-3. The first time you use **Note from Selection**, macOS may ask to allow Raycast accessibility access.
+`overlay/SnowpinOverlay.swift` is a tiny native helper: one transparent, click-through window per display, drawn with Core Animation. The Raycast extension starts it, writes your settings to a JSON file and tells it to reload. The prebuilt universal binary lives in `assets/snowpin-overlay`. Rebuild it with:
 
-## Scripts
+```bash
+npm run build:overlay   # needs Xcode Command Line Tools
+```
 
-- `npm run build`: production build (type-checks too)
-- `npm run lint` / `npm run fix-lint`: ESLint + Prettier
-
-## Notes vs the Chrome extension
-
-Notes use the same shape as the Chrome extension's notes but are stored separately for now. Syncing the two needs a small bridge (Chrome native messaging) and is planned for v1.1.
+If you download the repo as a ZIP instead of cloning it, macOS may block the unsigned helper. Rebuild it with the command above, or run `xattr -dr com.apple.quarantine assets/snowpin-overlay`.
