@@ -4,11 +4,13 @@ A free Chrome extension (Manifest V3, plain JavaScript, no build step, works off
 
 - Snow on every site: 6 styles, intensity/size/speed/colour, mouse wind, piles at the bottom, settles on headings and images, frosty edges
 - Christmas lights with 10 patterns (click a bulb to change its colour)
-- Santa's sleigh: click it to drop a gift with a random surprise
+- Santa's sleigh: flies a different path each time; click it to drop a gift with a random surprise
 - Snowball play mode: stack 3 balls to build a snowman; full snowman wardrobe
 - Fireworks, "fog the glass", candy-cane cursor, New Year midnight fireworks
 - Sticky notes on any page/site/everywhere, with checklists, colours, reminders (Santa delivers them)
-- New Tab: 5 animated scenes, clock, search, countdowns, snowman garden, advent calendar, postcard maker, music box, notes board
+- ❄ Snowpin button on the right edge of every page: opens all the settings right there (can be hidden in settings)
+- Make a wish: funny wishes for different crowds (New Tab, popup), plus a rare shooting star on pages, at most once every 2 hours, that gives a wish and a little gift
+- New Tab: 5 animated scenes, clock, search, countdowns, snowman garden, advent calendar, postcard maker, music box, make a wish, notes board. It opens by itself right after you install
 
 ## Try it (load unpacked)
 
@@ -37,7 +39,7 @@ Esc leaves play mode and removes the fog.
 
 ```
 manifest.json      background.js (commands, context menu, reminder alarms)
-shared/            defaults.js, audio.js (Web Audio synth + carols), snowman.js, fx.js, scenes.js
+shared/            defaults.js, audio.js (Web Audio synth + carols), snowman.js, fx.js, scenes.js, wishes.js
 content/           content.js (page effects), notes.js (sticky notes, Shadow DOM), content.css
 popup/             toolbar popup
 newtab/            New Tab page
